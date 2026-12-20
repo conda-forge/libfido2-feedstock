@@ -1,0 +1,72 @@
+schema_version: 1
+
+context:
+  version: "1.17.0"
+
+package:
+  name: libfido2
+  version: ${{ version }}
+
+source:
+  url: https://github.com/Yubico/libfido2/archive/${{ version }}.tar.gz
+  sha256: ace062d14a482ff9325410ff63d06c8b5fe87e79ebc18dda07add2bc0188c77f
+
+build:
+  number: 1
+  skip: win
+  # Not yet overlinking_behavior: error: rattler-build >=0.77 wrongly flags the
+  # tools linking against this package's own libfido2.so.1
+  # (https://github.com/prefix-dev/rattler-build/issues/3005).
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - cmake
+    - make
+    - pkgconf
+  host:
+    - openssl
+    - libcbor
+    - if: linux
+      then: libudev
+    - zlib
+  run_exports:
+    # SONAME is libfido2.so.<major>
+    - ${{ pin_subpackage('libfido2', upper_bound='x') }}
+
+tests:
+  - package_contents:
+      strict: true
+      lib:
+        - fido2
+      include:
+        - fido.h
+        - fido/*.h
+      bin:
+        - fido2-cred
+        - fido2-assert
+        - fido2-token
+      files:
+        - bin/fido2-*
+        - include/fido.h
+        - include/fido/*.h
+        - lib/libfido2.*
+        - lib/pkgconfig/libfido2.pc
+  - script:
+      - fido2-token -L
+      - pkg-config --exact-version=${{ version }} libfido2
+    requirements:
+      run:
+        - pkgconf
+
+about:
+  homepage: https://developers.yubico.com/libfido2/
+  repository: https://github.com/Yubico/libfido2
+  license: BSD-2-Clause
+  license_file: LICENSE
+  summary: Provides library functionality for FIDO 2.0
+
+extra:
+  recipe-maintainers:
+    - chrisburr
