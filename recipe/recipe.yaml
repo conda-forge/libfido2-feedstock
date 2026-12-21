@@ -12,7 +12,7 @@ source:
   sha256: ace062d14a482ff9325410ff63d06c8b5fe87e79ebc18dda07add2bc0188c77f
 
 build:
-  number: 1
+  number: 2
   skip: win
   # Not yet overlinking_behavior: error: rattler-build >=0.77 wrongly flags the
   # tools linking against this package's own libfido2.so.1
